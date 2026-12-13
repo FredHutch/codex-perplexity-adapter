@@ -73,6 +73,7 @@ class Budget:
         # highest built-in rate. Prior reservations are never rewritten.
         rates = {"gpt-6.1-sol": (4, 15), "gpt-6-sol": (4, 15),
                  "gpt-6.2-sol": (4, 15), "gpt-6.2-astra": (16, 60),
+                 "gpt-6.3-astra": (16, 60),
                  "gpt-6-luna": (.2, .75), "gpt-5.6-sol": (8, 30),
                  "gpt-5.6-terra": (4, 18), "gpt-5.6-luna": (.4, 1.8)}
         input_rate, output_rate = rates.get(payload.get("model", "").removeprefix("openai/"), (20, 75))

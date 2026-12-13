@@ -64,6 +64,7 @@ def _route(alias: str, upstream: str) -> ModelRoute:
         "openai/gpt-6.1-sol": "gpt-6.1",
         "openai/gpt-6.2-sol": "gpt-6.2",
         "openai/gpt-6.2-astra": "gpt-6.2",
+        "openai/gpt-6.3-astra": "gpt-6.3",
     }.get(upstream, "transparent")
     return ModelRoute(alias, upstream, compatibility)
 
@@ -74,6 +75,7 @@ BUILTIN_MODELS = (
     _route("gpt-6.1", "openai/gpt-6.1-sol"),
     _route("gpt-6.2-sol", "openai/gpt-6.2-sol"),
     _route("gpt-6.2-astra", "openai/gpt-6.2-astra"),
+    _route("gpt-6.3-astra", "openai/gpt-6.3-astra"),
     ModelRoute("gpt-6-sol", "openai/gpt-6-sol"),
     ModelRoute("gpt-6-luna", "openai/gpt-6-luna"),
     ModelRoute("gpt-5.6-sol", "openai/gpt-5.6-sol"),
@@ -196,7 +198,7 @@ def _model_routes(settings: Settings) -> dict[str, ModelRoute]:
 def _normalize_model_request(payload: dict[str, Any], route: ModelRoute) -> dict[str, Any]:
     """Apply model-specific compatibility rules before upstream translation."""
     normalized = dict(payload)
-    if route.compatibility not in {"astra", "gpt-6.1", "gpt-6.2"}:
+    if route.compatibility not in {"astra", "gpt-6.1", "gpt-6.2", "gpt-6.3"}:
         return normalized
 
     reasoning = normalized.get("reasoning")
@@ -204,7 +206,14 @@ def _normalize_model_request(payload: dict[str, Any], route: ModelRoute) -> dict
         normalized["reasoning"] = {**reasoning, "effort": "low"}
     normalized.pop("temperature", None)
     normalized.pop("top_p", None)
-    if route.compatibility == "gpt-6.2":
+    if route.compatibility == "gpt-6.3" and isinstance(reasoning, dict):
+        reasoning = dict(normalized.get("reasoning", reasoning))
+        if reasoning.get("effort") == "ultra":
+            reasoning["effort"] = "max"
+        if reasoning.get("mode") == "pro":
+            reasoning.pop("mode")
+        normalized["reasoning"] = reasoning
+    if route.compatibility in {"gpt-6.2", "gpt-6.3"}:
         normalized.pop("top_logprobs", None)
         include = normalized.get("include")
         if isinstance(include, list):

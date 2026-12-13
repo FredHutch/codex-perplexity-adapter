@@ -358,7 +358,7 @@ class AppTests(unittest.TestCase):
 
     def test_modern_model_reasoning_for_all_route_sources(self):
         configurations = [(Settings(api_key="test"), "gpt-6.1", "openai/gpt-6.1-sol")]
-        for model in ("gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.2-astra"):
+        for model in ("gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra"):
             upstream = f"openai/{model}"
             configurations.extend([
                 (Settings(api_key="test"), model, upstream),
@@ -393,18 +393,41 @@ class AppTests(unittest.TestCase):
                             self.assertNotIn("reasoning", sent)
                         else:
                             self.assertEqual(sent["reasoning"], {
-                                "effort": "low" if effort in {"none", "minimal"} else effort,
+                                "effort": "low" if effort in {"none", "minimal"} else
+                                          "max" if effort == "ultra" and upstream == "openai/gpt-6.3-astra" else effort,
                                 "summary": "auto",
                             })
                         self.assertNotIn("temperature", sent)
                         self.assertNotIn("top_p", sent)
-                        if upstream in {"openai/gpt-6.2-sol", "openai/gpt-6.2-astra"}:
+                        if upstream in {"openai/gpt-6.2-sol", "openai/gpt-6.2-astra", "openai/gpt-6.3-astra"}:
                             self.assertNotIn("top_logprobs", sent)
                             self.assertEqual(sent["include"], ["reasoning.encrypted_content"])
                         else:
                             self.assertEqual(sent["top_logprobs"], 5)
                             self.assertEqual(sent["include"], payload["include"])
                         self.assertEqual(sent["future_field"], payload["future_field"])
+
+    def test_gpt63_pro_mode_and_service_tiers_follow_upstream(self):
+        for alias, upstream in (("gpt-6.3-astra", "openai/gpt-6.3-astra"),
+                                ("team", "openai/gpt-6.3-astra"),
+                                ("gpt-6.3-astra", "openai/gpt-6-sol")):
+            seen = []
+            async def handler(request):
+                seen.append(json.loads(request.content))
+                return httpx.Response(200, json={"status": "completed", "output": []})
+            settings = Settings(api_key="test", model_routes=(f"{alias}={upstream}",))
+            with self.subTest(alias=alias, upstream=upstream):
+                with TestClient(create_app(settings, transport=httpx.MockTransport(handler))) as client:
+                    for tier in ("auto", "default", "priority", "fast", "flex", "ultrafast"):
+                        payload = {"model": alias, "input": "synthetic", "service_tier": tier,
+                                   "reasoning": {"effort": "ultra", "mode": "pro", "summary": "auto"}}
+                        response = client.post("/v1/responses", json=payload,
+                            headers={"Authorization": "Bearer local-adapter-token"})
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(seen[-1]["service_tier"], tier)
+                        expected = {"effort": "max", "summary": "auto"} if upstream == "openai/gpt-6.3-astra" else payload["reasoning"]
+                        self.assertEqual(seen[-1]["reasoning"], expected)
+                        self.assertEqual(payload["reasoning"], {"effort": "ultra", "mode": "pro", "summary": "auto"})
 
     def test_modern_model_override_to_other_upstream_stays_transparent(self):
         async def handler(request):
@@ -417,7 +440,7 @@ class AppTests(unittest.TestCase):
             self.assertEqual(sent["include"], ["message.output_text.logprobs"])
             return httpx.Response(200, json={"output": []})
 
-        for alias in ("gpt-6.1", "gpt-6.2-sol", "gpt-6.2-astra"):
+        for alias in ("gpt-6.1", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra"):
             settings = Settings(api_key="test", model_routes=(f"{alias}=openai/gpt-6-sol",))
             with self.subTest(alias=alias):
                 with TestClient(create_app(settings, transport=httpx.MockTransport(handler))) as client:
@@ -429,7 +452,7 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
 
     def test_modern_model_tools_and_followup_json_and_stream(self):
-        for alias in ("gpt-6.1", "gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.2-astra"):
+        for alias in ("gpt-6.1", "gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra"):
             upstream = "openai/gpt-6.1-sol" if alias == "gpt-6.1" else f"openai/{alias}"
             for stream in (False, True):
                 seen = []
@@ -671,6 +694,7 @@ class AppTests(unittest.TestCase):
             "gpt-6.1": "openai/gpt-6.1-sol",
             "gpt-6.2-sol": "openai/gpt-6.2-sol",
             "gpt-6.2-astra": "openai/gpt-6.2-astra",
+            "gpt-6.3-astra": "openai/gpt-6.3-astra",
             "gpt-6-sol": "openai/gpt-6-sol",
             "gpt-6-luna": "openai/gpt-6-luna",
             "gpt-5.6-sol": "openai/gpt-5.6-sol",

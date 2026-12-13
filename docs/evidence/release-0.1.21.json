@@ -1,0 +1,234 @@
+{
+  "version": "0.1.21",
+  "date": "2026-12-12",
+  "base_commit": "4c8296b48b81d88d58aca6c4c34f4ae0039da59c",
+  "actions_enabled": false,
+  "installed_app_unchanged": true,
+  "python": {
+    "3.12": {
+      "python": "3.12.13",
+      "returncode": 0,
+      "seconds": 34.39,
+      "summary": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 149 tests in 34.035s",
+        "",
+        "OK"
+      ]
+    },
+    "3.13": {
+      "python": "3.13.14",
+      "returncode": 0,
+      "seconds": 34.87,
+      "summary": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 149 tests in 34.489s",
+        "",
+        "OK"
+      ]
+    },
+    "3.10": {
+      "python": "3.10.20",
+      "returncode": 0,
+      "seconds": 34.88,
+      "summary": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 149 tests in 34.510s",
+        "",
+        "OK"
+      ]
+    },
+    "3.14": {
+      "python": "3.14.6",
+      "returncode": 0,
+      "seconds": 35.75,
+      "summary": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 149 tests in 35.417s",
+        "",
+        "OK"
+      ]
+    },
+    "intel-3.12": {
+      "python": "3.12.13",
+      "returncode": 0,
+      "seconds": 56.06,
+      "summary": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 149 tests in 53.751s",
+        "",
+        "OK"
+      ]
+    }
+  },
+  "clients": [
+    {
+      "client": "installed",
+      "model": "gpt-6.3-astra",
+      "helper": "qualify_app_server",
+      "returncode": 0,
+      "seconds": 0.73
+    },
+    {
+      "client": "installed",
+      "model": "gpt-6.3-astra",
+      "helper": "qualify_clients",
+      "returncode": 0,
+      "seconds": 0.93
+    },
+    {
+      "client": "installed",
+      "model": "gpt-6.3-astra",
+      "helper": "qualify_compaction",
+      "returncode": 0,
+      "seconds": 3.97
+    },
+    {
+      "client": "supported",
+      "model": "gpt-6.3-astra",
+      "helper": "qualify_clients",
+      "returncode": 0,
+      "seconds": 4.07
+    },
+    {
+      "client": "supported",
+      "model": "gpt-6.3-astra",
+      "helper": "qualify_app_server",
+      "returncode": 0,
+      "seconds": 0.61
+    },
+    {
+      "client": "installed",
+      "model": "gpt-6.3-astra",
+      "helper": "qualify_resize_client",
+      "returncode": 0,
+      "seconds": 16.04
+    },
+    {
+      "client": "supported",
+      "model": "gpt-6.3-astra",
+      "helper": "qualify_compaction",
+      "returncode": 0,
+      "seconds": 3.74
+    },
+    {
+      "client": "supported",
+      "model": "gpt-6.3-astra",
+      "helper": "qualify_resize_client",
+      "returncode": 0,
+      "seconds": 15.91
+    }
+  ],
+  "native": {
+    "arm64": {
+      "returncode": 0,
+      "stderr": "",
+      "about": {
+        "about": "0.1.21 and GPT-6.2/6.3 models",
+        "passed": true
+      }
+    },
+    "x86_64": {
+      "returncode": 0,
+      "stderr": "",
+      "about": {
+        "about": "0.1.21 and GPT-6.2/6.3 models",
+        "passed": true
+      }
+    }
+  },
+  "live": {
+    "models": [
+      "gpt-6.3-astra"
+    ],
+    "checks": [
+      {
+        "model": "gpt-6.3-astra",
+        "check": "json",
+        "stream": false,
+        "http_status": 200,
+        "status": "completed",
+        "seconds": 1.583,
+        "attempts": 1,
+        "error_type": null,
+        "error_code": null,
+        "marker_received": true
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "check": "streaming",
+        "stream": true,
+        "http_status": 200,
+        "status": "completed",
+        "seconds": 1.708,
+        "attempts": 1,
+        "error_type": null,
+        "error_code": null,
+        "marker_received": true
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "check": "tool-dispatch",
+        "stream": true,
+        "http_status": 200,
+        "status": "completed",
+        "seconds": 1.283,
+        "attempts": 1,
+        "error_type": null,
+        "error_code": null,
+        "tool_dispatched": true
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "check": "tool-result",
+        "stream": false,
+        "http_status": 200,
+        "status": "completed",
+        "seconds": 1.63,
+        "attempts": 1,
+        "error_type": null,
+        "error_code": null,
+        "marker_received": true
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "check": "tool-followup",
+        "stream": true,
+        "http_status": 200,
+        "status": "completed",
+        "seconds": 2.096,
+        "attempts": 1,
+        "error_type": null,
+        "error_code": null,
+        "marker_received": true,
+        "continuation_used": true
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "check": "image",
+        "stream": false,
+        "http_status": 200,
+        "status": "completed",
+        "seconds": 2.046,
+        "attempts": 1,
+        "error_type": null,
+        "error_code": null,
+        "color_received": true
+      }
+    ],
+    "budget_ceiling": 5.0,
+    "budget": {
+      "attempts": 7,
+      "accounted_usd": 0.666346,
+      "reported_usd": 0.00337,
+      "unknown_cost_attempts": 4
+    },
+    "passed": true
+  },
+  "distribution_results_url": "https://github.com/FredHutch/codex-perplexity-adapter/releases/download/v0.1.21/verification-v0.1.21.json"
+}
