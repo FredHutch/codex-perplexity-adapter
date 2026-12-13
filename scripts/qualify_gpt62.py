@@ -24,7 +24,8 @@ TOOLS = [{"type": "function", "name": "probe", "description": "Return a syntheti
           "strict": True}]
 
 
-async def run(output_dir=OUT, key_file=None):
+async def run(output_dir=OUT, key_file=None, models=MODELS, budget_directory=None,
+              report_filename="live-gpt62.json"):
     key = os.environ.get("PERPLEXITY_API_KEY")
     if key_file is not None:
         fd = os.open(key_file, os.O_RDONLY | os.O_NOFOLLOW)
@@ -42,12 +43,12 @@ async def run(output_dir=OUT, key_file=None):
     output_dir.mkdir(parents=True, exist_ok=True)
     # The report location cannot create a new allowance. All release probes,
     # including restarted runs, use this one fixed ledger.
-    budget = Budget(directory=OUT / "live-budget", ceiling=5.0)
+    budget = Budget(directory=budget_directory or OUT / "live-budget", ceiling=5.0)
     meter = MeteredTransport(budget)
     meter.relay = None
     app = create_app(Settings(api_key=key,
                               local_token="qualification-token", timeout_seconds=120), meter)
-    report = {"models": list(MODELS), "checks": [], "budget_ceiling": 5.0}
+    report = {"models": list(models), "checks": [], "budget_ceiling": 5.0}
 
     def save():
         records = json.loads(budget.ledger.read_text()) if budget.ledger.exists() else []
@@ -55,7 +56,7 @@ async def run(output_dir=OUT, key_file=None):
                             "accounted_usd": round(sum(r.get("actual_cost", r["reserved_max"]) for r in records), 6),
                             "reported_usd": round(sum(r.get("actual_cost", 0) for r in records), 6),
                             "unknown_cost_attempts": sum("actual_cost" not in r for r in records)}
-        (output_dir / "live-gpt62.json").write_text(json.dumps(report, indent=2) + "\n")
+        (output_dir / report_filename).write_text(json.dumps(report, indent=2) + "\n")
 
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://qualification", timeout=180) as client:
         async def call(model, label, history, stream=False, **options):
@@ -81,9 +82,9 @@ async def run(output_dir=OUT, key_file=None):
             return result, check
 
         try:
-            models = await client.get("/v1/models", headers={"Authorization": "Bearer qualification-token"})
-            assert set(MODELS) <= {item["id"] for item in models.json()["data"]}
-            for model in MODELS:
+            listed = await client.get("/v1/models", headers={"Authorization": "Bearer qualification-token"})
+            assert set(models) <= {item["id"] for item in listed.json()["data"]}
+            for model in models:
                 marker = "RELEASE_GPT62_917"
                 for stream in (False, True):
                     result, check = await call(model, "streaming" if stream else "json",

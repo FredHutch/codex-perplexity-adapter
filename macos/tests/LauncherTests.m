@@ -190,9 +190,10 @@ int main(int argc, const char *argv[]) {
         method_exchangeImplementations(originalModal, capturedModal);
         [delegate showAbout:nil];
         method_exchangeImplementations(originalModal, capturedModal);
-        Check([capturedAboutText containsString:@"Version 0.1.18"], @"About version mismatch");
+        Check([capturedAboutText containsString:@"Version 0.1.21"], @"About version mismatch");
+        Check([capturedAboutText containsString:@"gpt-6.3-astra"], @"GPT-6.3 model missing from About");
         Check([capturedAboutText containsString:@"gpt-6.2-sol"] && [capturedAboutText containsString:@"gpt-6.2-astra"], @"GPT-6.2 models missing from About");
-        [reports addObject:@{@"about": @"0.1.18 and both GPT-6.2 models", @"passed": @YES}];
+        [reports addObject:@{@"about": @"0.1.21 and GPT-6.2/6.3 models", @"passed": @YES}];
         [reports addObject:@{@"lifecycle": @"close/show/Dock/menu/quit", @"passed": @YES}];
         [delegate.window orderOut:nil];
         NSData *data = [NSJSONSerialization dataWithJSONObject:reports options:NSJSONWritingPrettyPrinted error:nil];

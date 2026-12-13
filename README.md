@@ -40,11 +40,13 @@ Then start Codex. The adapter must remain running while Codex is in use.
 
 ## Supported models
 
-Choose `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, or `gpt-5.6-luna` using the model setting above. The aliases `gpt-6.1` and `gpt-5.6` select `gpt-6.1-sol` and `gpt-5.6-sol`, respectively.
+Choose `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, or `gpt-5.6-luna` using the model setting above. The aliases `gpt-6.1` and `gpt-5.6` select `gpt-6.1-sol` and `gpt-5.6-sol`, respectively.
+
+To select the new model, set `model = "gpt-6.3-astra"`. Fixed reasoning efforts are `low`, `medium`, `high`, `xhigh`, and `max`; the adapter maps `none`/`minimal` to `low` and `ultra` to `max`. Pro mode is removed for this model. Use the default service tier or `auto`, `default`, `priority` (`fast` is an alias); Perplexity rejects `flex` and `ultrafast`.
 
 ## Current version
 
-**Current version: v0.1.20.** Improves Codex subagent recovery in chats started before v0.1.19. Conversation reuse and oversized-image recovery are automatic. Requests remain limited to 19 MB. Open **Details** to see activity and savings; it starts collapsed.
+**Current version: v0.1.21.** Adds GPT-6.3 Astra support and retains the older-chat subagent recovery fixes. Conversation reuse and oversized-image recovery are automatic. Requests remain limited to 19 MB. Open **Details** to see activity and savings; it starts collapsed.
 
 Resizing can make small text, decimal points and identifiers harder to read. For precision form review, run the CLI with `--no-resize-images-on-limit` to preserve original detail. If a request still exceeds the limit, use `/compact` and retry.
 

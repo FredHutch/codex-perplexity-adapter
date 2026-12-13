@@ -51,8 +51,10 @@ def run(test_app=None, output_dir=None):
                     assert first.startswith(b"POST /v1/responses ")
                     assert headers["authorization"] == "Bearer synthetic-package-key"
                     body = reader.read(int(headers["content-length"])); p = json.loads(body)
-                    if p.get("model") in {"openai/gpt-6.2-sol", "openai/gpt-6.2-astra"}:
+                    if p.get("model") in {"openai/gpt-6.2-sol", "openai/gpt-6.2-astra", "openai/gpt-6.3-astra"}:
                         assert p["reasoning"]["effort"] == "low"
+                        if p["model"] == "openai/gpt-6.3-astra":
+                            assert "mode" not in p["reasoning"]
                         assert not {"temperature", "top_p", "top_logprobs"} & p.keys()
                         assert p["include"] == ["reasoning.encrypted_content"]
                     images = [part["image_url"] for part in image_parts(p)]
@@ -100,19 +102,19 @@ def run(test_app=None, output_dir=None):
                             assert len(records) == 2 and all(r["bytes"] <= 18_000_000 for r in records)
                             reports.append({"arch": arch, "mock_tls": True, "requests": records, "stats": stats})
                             aliases = {item["id"] for item in c.get("/v1/models", headers=headers).json()["data"]}
-                            assert {"gpt-6.2-sol", "gpt-6.2-astra"} <= aliases
+                            assert {"gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra"} <= aliases
                             model_checks = []
-                            for model in ("gpt-6.2-sol", "gpt-6.2-astra"):
+                            for model in ("gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra"):
                                 for stream in (False, True):
                                     before = len(seen)
                                     r = c.post("/v1/responses", headers=headers, json={
                                         "model": model, "input": "synthetic package check", "stream": stream,
-                                        "reasoning": {"effort": "none"}, "temperature": 0.5,
+                                        "reasoning": {"effort": "none", **({"mode": "pro"} if model == "gpt-6.3-astra" else {})}, "temperature": 0.5,
                                         "top_p": 0.8, "top_logprobs": 5,
                                         "include": ["message.output_text.logprobs", "reasoning.encrypted_content"]})
                                     assert r.status_code == 200 and "completed" in r.text and len(seen) == before + 1
                                     model_checks.append({"model": model, "stream": stream, "passed": True})
-                            reports[-1]["gpt62_models"] = model_checks
+                            reports[-1]["model_checks"] = model_checks
                     finally: process.terminate(); process.wait(timeout=10)
                 # The CLI opt-out must reject the same image-heavy body unchanged.
                 disabled = subprocess.Popen(command + ["--no-resize-images-on-limit"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

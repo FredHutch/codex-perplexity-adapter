@@ -1,7 +1,9 @@
-# v0.1.20 — Recover subagent handoffs in older chats
+# v0.1.21 — GPT-6.3 Astra support
 
-Earlier adapter versions could leave encrypted subagent task arguments in conversation history. When Codex replayed that history, the model could return another unreadable assignment. The adapter now omits those arguments during replay and preserves the paired tool results. If a new assignment is unreadable, Codex receives a tool validation error before launching a child so the parent can try again with readable instructions.
+Set `model = "gpt-6.3-astra"` in your Codex configuration. The adapter includes the new model in its API and macOS About list and routes it to `openai/gpt-6.3-astra` through Perplexity.
 
-Retry failed delegations after upgrading. An existing subagent whose original assignment was encrypted needs a fresh assignment.
+For this model, none/minimal reasoning maps to low, ultra maps to max, and Pro mode is removed. Unsupported sampling and log-probability options are removed while other reasoning fields and encrypted-reasoning includes are preserved. Service tiers pass through unchanged; Perplexity supports auto/default/priority (fast is an alias) and rejects flex/ultrafast.
 
-Downloads include notarized macOS apps for Apple Silicon and Intel, a Python wheel, and SHA-256 checksums.
+Existing model names and defaults, v0.1.20 older-chat subagent recovery, the 19 MB guard, automatic image recovery, and conversation reuse are retained. Audio, video, and persistent-reasoning features are outside this release's qualification.
+
+Downloads include notarized Apple Silicon and Intel macOS apps, the Python wheel, SHA-256 checksums, and machine-readable verification. See [release verification](VERIFICATION_0.1.21_RELEASE.md).

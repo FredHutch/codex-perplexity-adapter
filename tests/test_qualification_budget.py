@@ -18,7 +18,7 @@ class QualificationBudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             directory = Path(folder)
             budget = qualification.Budget(directory=directory, ceiling=5.0)
-            for model in ("openai/gpt-6.2-sol", "openai/gpt-6.2-astra"):
+            for model in ("openai/gpt-6.2-sol", "openai/gpt-6.2-astra", "openai/gpt-6.3-astra"):
                 budget.reserve({**PAYLOAD, "model": model, "input": "X" * 10000}, 10000)
             restarted = qualification.Budget(directory=directory, ceiling=5.0)
             while True:
@@ -28,7 +28,7 @@ class QualificationBudgetTests(unittest.TestCase):
                     break
             records = json.loads(restarted.ledger.read_text())
             self.assertLessEqual(sum(r["reserved_max"] for r in records), 5.0)
-            self.assertEqual({r["model"] for r in records}, {"openai/gpt-6.2-sol", "openai/gpt-6.2-astra"})
+            self.assertEqual({r["model"] for r in records}, {"openai/gpt-6.2-sol", "openai/gpt-6.2-astra", "openai/gpt-6.3-astra"})
             with self.assertRaises(RuntimeError):
                 qualification.Budget(directory=directory, ceiling=5.0).reserve(
                     {**PAYLOAD, "input": "X" * 10000, "model": "openai/gpt-6.2-astra"}, 10000)
